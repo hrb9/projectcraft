@@ -30,14 +30,16 @@ fn view_language_menu_selects_hebrew_and_switches_back() {
 
     assert_eq!(i18n::current(), Lang::Hebrew);
     assert_eq!(h.state_mut().take_language_changed(), Some(Lang::Hebrew));
-    // Toolbar labels now resolve through the active Hebrew catalog.
-    let _ = h.get_by_label(i18n::t("Save"));
-    let _ = h.get_by_label(i18n::t("New Task"));
+    // Toolbar labels expose logical-order Hebrew to AccessKit while rendering visual RTL on egui 0.36.
+    let _ = h.get_by_label(i18n::t_logical("Save"));
+    let _ = h.get_by_label(i18n::t_logical("New Task"));
+    assert_eq!(i18n::t_logical("New Task"), "משימה חדשה");
+    assert!(h.query_by_label("חדשה משימה").is_none(), "AccessKit label must stay logical, not visually reversed");
 
     // Switch back through the translated View -> Language menus.
-    h.get_by_label(i18n::t("View")).click();
+    h.get_by_label(i18n::t_logical("View")).click();
     h.run_steps(2);
-    let lang_submenu = format!("{} ⏵", i18n::t("Language"));
+    let lang_submenu = format!("{} ⏵", i18n::t_logical("Language"));
     h.get_by_label(&lang_submenu).click();
     h.run_steps(2);
     h.get_by_label("English").click();

@@ -300,10 +300,10 @@ fn body(ui: &mut Ui, b: &mut FileBrowser, t: &Tokens) -> Option<Option<PathBuf>>
     ui.add_space(6.0);
     let mut location_done = false;
     ui.horizontal(|ui| {
-        if ui.add_enabled(b.dir.parent().is_some(), egui::Button::new(tl!("Up"))).on_hover_text(tl!("Up one level")).clicked() {
+        if i18n::add_button(ui, b.dir.parent().is_some(), "Up", None).on_hover_text(tl!("Up one level")).clicked() {
             b.up();
         }
-        if ui.button(tl!("Home")).on_hover_text(tl!("Home folder")).clicked()
+        if i18n::button(ui, "Home").on_hover_text(tl!("Home folder")).clicked()
             && let Some(h) = home()
         {
             b.navigate(h);
@@ -380,7 +380,7 @@ fn body(ui: &mut Ui, b: &mut FileBrowser, t: &Tokens) -> Option<Option<PathBuf>>
     }
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        let label = ui.label(tl!("File name:"));
+        let label = i18n::label(ui, "File name:");
         let r = ui.add(egui::TextEdit::singleline(&mut b.name).desired_width(f32::INFINITY)).labelled_by(label.id);
         if b.focus_name {
             r.request_focus();
@@ -404,13 +404,14 @@ fn body(ui: &mut Ui, b: &mut FileBrowser, t: &Tokens) -> Option<Option<PathBuf>>
     let mut cancel = ui.input(|i| i.key_pressed(egui::Key::Escape));
     let enter = !location_done && ui.input(|i| i.key_pressed(egui::Key::Enter));
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        cancel |= ui.button(tl!("Cancel")).clicked();
-        let ok = match b.request {
-            FileRequest::Open => tl!("Open"),
-            FileRequest::SaveAs => tl!("Save"),
-            FileRequest::Export(_) => tl!("Export"),
+        cancel |= i18n::button(ui, "Cancel").clicked();
+        let ok_key = match b.request {
+            FileRequest::Open => "Open",
+            FileRequest::SaveAs => "Save",
+            FileRequest::Export(_) => "Export",
         };
-        pick |= ui.add(egui::Button::new(RichText::new(ok).color(t.surface)).fill(t.accent)).clicked() || enter;
+        let r = i18n::primary_button(ui, ok_key, t);
+        pick |= r.clicked() || enter;
     });
     if cancel {
         return Some(None);

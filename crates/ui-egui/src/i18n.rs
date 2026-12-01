@@ -292,6 +292,18 @@ fn wrapped_visual_lines(ctx: &egui::Context, lang: Lang, logical: &str, font_id:
     out
 }
 
+/// Sets `r`'s AccessKit label to logical `label` without altering its visual display text.
+pub fn a11y_label(r: egui::Response, typ: egui::WidgetType, label: &str) -> egui::Response {
+    r.widget_info(|| egui::WidgetInfo::labeled(typ, r.enabled(), label));
+    r
+}
+
+/// Sets `r`'s AccessKit label and selection state to logical `label`.
+pub fn a11y_label_selected(r: egui::Response, typ: egui::WidgetType, selected: bool, label: &str) -> egui::Response {
+    r.widget_info(|| egui::WidgetInfo::selected(typ, r.enabled(), selected, label));
+    r
+}
+
 /// Render a **logical-order** wrapping label for an explicit `lang` (for example from
 /// `t_logical_for` / [`tl_logical!`] or [`fmt_logical`]), deferring visual RTL reordering until
 /// after egui line breaks are measured.
@@ -304,17 +316,104 @@ fn wrapped_label_for(ui: &mut egui::Ui, lang: Lang, logical: &str, style: impl F
     let shown =
         if needs_rtl_wrap { wrapped_visual_lines(ui.ctx(), lang, logical, font_id.clone(), ui.available_width()) } else { logical.to_owned() };
     let rich = style(egui::RichText::new(shown).font(font_id));
-    if needs_rtl_wrap {
+    let response = if needs_rtl_wrap {
         ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| ui.add(egui::Label::new(rich).extend())).inner
     } else {
         ui.add(egui::Label::new(rich).wrap())
-    }
+    };
+    a11y_label(response, egui::WidgetType::Label, logical)
 }
 
 /// Render a **logical-order** wrapping label in the active interface language, deferring visual
 /// RTL reordering until after egui line breaks are measured.
 pub fn wrapped_label(ui: &mut egui::Ui, logical: &str, style: impl FnOnce(egui::RichText) -> egui::RichText) -> egui::Response {
     wrapped_label_for(ui, current(), logical, style)
+}
+
+/// Translated button keeping logical text in AccessKit.
+pub fn button(ui: &mut egui::Ui, key: &str) -> egui::Response {
+    a11y_label(ui.button(t(key)), egui::WidgetType::Button, t_logical(key))
+}
+
+/// Translated primary-accent button keeping logical text in AccessKit.
+pub fn primary_button(ui: &mut egui::Ui, key: &str, t_tokens: &crate::theme::Tokens) -> egui::Response {
+    let btn = egui::Button::new(egui::RichText::new(t(key)).color(t_tokens.surface)).fill(t_tokens.accent);
+    a11y_label(ui.add(btn), egui::WidgetType::Button, t_logical(key))
+}
+
+/// Translated button with enabled state and optional shortcut text, keeping logical text in AccessKit.
+pub fn add_button(ui: &mut egui::Ui, enabled: bool, key: &str, shortcut: Option<&str>) -> egui::Response {
+    let mut btn = egui::Button::new(t(key));
+    if let Some(s) = shortcut {
+        btn = btn.shortcut_text(s);
+    }
+    a11y_label(ui.add_enabled(enabled, btn), egui::WidgetType::Button, t_logical(key))
+}
+
+/// Translated small button keeping logical text in AccessKit.
+pub fn small_button(ui: &mut egui::Ui, key: &str) -> egui::Response {
+    a11y_label(ui.small_button(t(key)), egui::WidgetType::Button, t_logical(key))
+}
+
+/// Translated label keeping logical text in AccessKit.
+pub fn label(ui: &mut egui::Ui, key: &str) -> egui::Response {
+    a11y_label(ui.label(t(key)), egui::WidgetType::Label, t_logical(key))
+}
+
+/// Translated styled label keeping logical text in AccessKit.
+pub fn rich_label(ui: &mut egui::Ui, key: &str, style: impl FnOnce(egui::RichText) -> egui::RichText) -> egui::Response {
+    a11y_label(ui.label(style(egui::RichText::new(t(key)))), egui::WidgetType::Label, t_logical(key))
+}
+
+/// Translated fixed-size styled label keeping logical text in AccessKit.
+pub fn sized_label(
+    ui: &mut egui::Ui,
+    size: impl Into<egui::Vec2>,
+    key: &str,
+    style: impl FnOnce(egui::RichText) -> egui::RichText,
+) -> egui::Response {
+    a11y_label(ui.add_sized(size, egui::Label::new(style(egui::RichText::new(t(key))))), egui::WidgetType::Label, t_logical(key))
+}
+
+/// Translated heading keeping logical text in AccessKit.
+pub fn heading(ui: &mut egui::Ui, key: &str) -> egui::Response {
+    a11y_label(ui.heading(t(key)), egui::WidgetType::Label, t_logical(key))
+}
+
+/// Translated checkbox keeping logical text in AccessKit.
+pub fn checkbox(ui: &mut egui::Ui, checked: &mut bool, key: &str) -> egui::Response {
+    a11y_label(ui.checkbox(checked, t(key)), egui::WidgetType::Checkbox, t_logical(key))
+}
+
+/// Translated radio button keeping logical text in AccessKit.
+pub fn radio(ui: &mut egui::Ui, selected: bool, key: &str) -> egui::Response {
+    a11y_label_selected(ui.radio(selected, t(key)), egui::WidgetType::RadioButton, selected, t_logical(key))
+}
+
+/// Translated selectable label keeping logical text in AccessKit.
+pub fn selectable_label(ui: &mut egui::Ui, selected: bool, key: &str) -> egui::Response {
+    a11y_label_selected(ui.selectable_label(selected, t(key)), egui::WidgetType::SelectableLabel, selected, t_logical(key))
+}
+
+/// Translated selectable value keeping logical text in AccessKit.
+pub fn selectable_value<V: PartialEq>(ui: &mut egui::Ui, current_val: &mut V, selected: V, key: &str) -> egui::Response {
+    let is_selected = *current_val == selected;
+    a11y_label_selected(ui.selectable_value(current_val, selected, t(key)), egui::WidgetType::SelectableLabel, is_selected, t_logical(key))
+}
+
+/// Translated radio value keeping logical text in AccessKit.
+pub fn radio_value<V: PartialEq>(ui: &mut egui::Ui, current_val: &mut V, selected: V, key: &str) -> egui::Response {
+    let is_selected = *current_val == selected;
+    a11y_label_selected(ui.radio_value(current_val, selected, t(key)), egui::WidgetType::RadioButton, is_selected, t_logical(key))
+}
+
+/// Translated menu button keeping logical text in AccessKit (`submenu` appends `" ⏵"` to match egui's submenu label).
+pub fn menu_button<R>(ui: &mut egui::Ui, key: &str, submenu: bool, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<Option<R>> {
+    let inner = ui.menu_button(t(key), add_contents);
+    let logical = t_logical(key);
+    let accessible = if submenu { format!("{logical} ⏵") } else { logical.to_owned() };
+    let response = a11y_label(inner.response, egui::WidgetType::Button, &accessible);
+    egui::InnerResponse::new(inner.inner, response)
 }
 
 /// `s` in `lang` in logical text order (for `wrapped_label_for` and `fmt_logical_for`).
@@ -523,8 +622,28 @@ mod tests {
         collect_rs_files(&src_dir, &mut files);
         let mut required = BTreeSet::new();
         for path in files {
+            if path.file_name().and_then(|n| n.to_str()) == Some("i18n.rs") {
+                continue;
+            }
             let text = std::fs::read_to_string(&path).unwrap();
-            for prefix in ["tl!(", "tl_logical!("] {
+            for prefix in [
+                "tl!(",
+                "tl_logical!(",
+                "i18n::button(",
+                "i18n::primary_button(",
+                "i18n::add_button(",
+                "i18n::small_button(",
+                "i18n::label(",
+                "i18n::rich_label(",
+                "i18n::sized_label(",
+                "i18n::heading(",
+                "i18n::checkbox(",
+                "i18n::radio(",
+                "i18n::selectable_label(",
+                "i18n::selectable_value(",
+                "i18n::radio_value(",
+                "i18n::menu_button(",
+            ] {
                 let mut rest = text.as_str();
                 while let Some(at) = rest.find(prefix) {
                     let prev = rest[..at].chars().next_back();
@@ -532,7 +651,48 @@ mod tests {
                     if matches!(prev, Some(c) if c == '"' || c.is_ascii_alphanumeric() || c == '_') {
                         continue;
                     }
-                    rest = rest.trim_start();
+                    if prefix.starts_with("i18n::") {
+                        // Scan only within this helper call's `( ... )` arguments so a variable call
+                        // never picks up a string literal from a later statement.
+                        let mut depth = 1usize;
+                        let mut in_str = false;
+                        let mut esc = false;
+                        let mut call_end = None;
+                        for (idx, ch) in rest.char_indices() {
+                            if in_str {
+                                if esc {
+                                    esc = false;
+                                } else if ch == '\\' {
+                                    esc = true;
+                                } else if ch == '"' {
+                                    in_str = false;
+                                }
+                            } else {
+                                match ch {
+                                    '"' => in_str = true,
+                                    '(' => depth += 1,
+                                    ')' => {
+                                        depth -= 1;
+                                        if depth == 0 {
+                                            call_end = Some(idx);
+                                            break;
+                                        }
+                                    }
+                                    _ => {}
+                                }
+                            }
+                        }
+                        let Some(end) = call_end else {
+                            continue;
+                        };
+                        let call_slice = &rest[..end];
+                        let Some(q) = call_slice.find('"') else {
+                            continue;
+                        };
+                        rest = &rest[q..];
+                    } else {
+                        rest = rest.trim_start();
+                    }
                     if !rest.starts_with('"') {
                         continue;
                     }
@@ -798,5 +958,42 @@ mod tests {
         assert!(err_lines.len() >= 2, "expected wrapped validation error, got {wrapped_err:?}");
         assert!(err_lines[0].contains("מספר"), "first row should start with opening word: {err_lines:?}");
         assert!(err_lines.last().unwrap().contains("7.5)."), "last row should keep closing example: {err_lines:?}");
+    }
+
+    #[test]
+    fn no_bare_visual_tl_widgets_bypass_logical_a11y_helpers() {
+        let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut files = Vec::new();
+        collect_rs_files(&src_dir, &mut files);
+        let forbidden = [
+            "ui.button(tl!(",
+            "ui.small_button(tl!(",
+            "ui.label(tl!(",
+            "ui.heading(tl!(",
+            "ui.menu_button(tl!(",
+            "ui.checkbox(",
+            "egui::Button::new(tl!(",
+            "RichText::new(tl!(",
+        ];
+        for path in files {
+            if path.file_name().and_then(|n| n.to_str()) == Some("i18n.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            for (idx, line) in text.lines().enumerate() {
+                if !line.contains("tl!(") {
+                    continue;
+                }
+                for pat in forbidden {
+                    assert!(
+                        !line.contains(pat),
+                        "{}:{}: use i18n logical-a11y widget helpers instead of bare `{pat}`: {}",
+                        path.display(),
+                        idx + 1,
+                        line.trim()
+                    );
+                }
+            }
+        }
     }
 }

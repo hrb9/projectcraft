@@ -157,8 +157,14 @@ pub fn disable_hebrew_font_for_test(ctx: &egui::Context) {
     });
 }
 
+const HEBREW_ALPHABET: &str = "אבגדהוזחטיךכלםמןנסעףפץצקרשת";
+
 fn has_hebrew_glyphs(ctx: &egui::Context) -> bool {
-    ctx.fonts_mut(|fonts| fonts.has_glyph(&egui::FontId::proportional(14.0), 'א') && fonts.has_glyph(&egui::FontId::monospace(14.0), 'א'))
+    ctx.fonts_mut(|fonts| {
+        let prop = egui::FontId::proportional(14.0);
+        let mono = egui::FontId::monospace(14.0);
+        HEBREW_ALPHABET.chars().all(|ch| fonts.has_glyph(&prop, ch) && fonts.has_glyph(&mono, ch))
+    })
 }
 
 /// Returns whether the fonts loaded on `ctx` can render Hebrew glyphs.
@@ -309,9 +315,12 @@ fn hebrew_font_data() -> Option<egui::FontData> {
     #[cfg(all(unix, not(target_os = "macos")))]
     const CANDIDATES: &[&str] = &[
         "/usr/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansHebrew[wdth,wght].ttf",
         "/usr/share/fonts/noto/NotoSansHebrew-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansHebrew[wdth,wght].ttf",
         "/usr/share/fonts/opentype/noto/NotoSansHebrew-Regular.ttf",
         "/usr/local/share/fonts/noto/NotoSansHebrew-Regular.ttf",
+        "/usr/local/share/fonts/noto/NotoSansHebrew[wdth,wght].ttf",
         "/run/current-system/sw/share/fonts/truetype/NotoSansHebrew-Regular.ttf",
         "/run/current-system/sw/share/fonts/noto/NotoSansHebrew-Regular.ttf",
         "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
@@ -431,6 +440,7 @@ mod tests {
         let ctx = egui::Context::default();
         ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
         assert!(!hebrew_font_available(&ctx), "egui default fonts should not report Hebrew coverage");
+        assert!(!has_hebrew_glyphs(&ctx), "Latin-only fonts must fail full 27-letter Hebrew coverage check");
     }
 
     #[test]

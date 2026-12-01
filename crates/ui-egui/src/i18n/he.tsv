@@ -49,7 +49,7 @@ Couldn't open: {error}	הפתיחה נכשלה: {error}
 Couldn't remove a temporary file left by an unfinished save	לא ניתן להסיר קובץ זמני שנותר משמירה שלא הסתיימה
 Couldn't restore: {error}	השחזור נכשל: {error}
 Couldn't save: {error}	השמירה נכשלה: {error}
-Couldn't save: {path} is a Microsoft Project XML or CSV name; ProjectCraft saves .projectcraft files	לא ניתן לשמור: {path} הוא שם מסוג Microsoft Project XML או CSV; ProjectCraft שומר קובצי .projectcraft
+Couldn't save: {path} is a Microsoft Project XML or CSV name; ProjectCraft saves .projectcraft files	לא ניתן לשמור: {path} הוא שם מסוג Microsoft Project XML או CSV; ProjectCraft שומרת קובצי .projectcraft
 Couldn't write the recovery copy: {error}	כתיבת עותק השחזור נכשלה: {error}
 Currency	מטבע
 Currency must be a three-letter ISO code, such as GBP, EUR or USD.	המטבע חייב להיות קוד ISO בן שלוש אותיות, כגון GBP, EUR או USD.
@@ -113,7 +113,7 @@ Hours per week must be 1 to 168, in whole minutes (such as 37.5).	מספר הש�
 ID	מזהה
 ISO code	קוד ISO
 Import Report	דוח ייבוא
-Imported {path} as a new project; Save keeps it as a ProjectCraft project	{path} יובא כפרויקט חדש; שמירה תשמור אותו כפרויקט ProjectCraft
+Imported {path} as a new project; Save keeps it as a ProjectCraft project	{path} יובא כפרויקט חדש; שמירה משאירה אותו כפרויקט ProjectCraft
 Initials	ראשי תיבות
 Jan	ינו׳
 Jul	יול׳
@@ -193,7 +193,7 @@ Sep	ספט׳
 Show All	הצגת הכול
 Show assignment units as a	הצגת יחידות הקצאה בתור
 Show or hide the task sheet's columns	הצגה או הסתרה של עמודות גיליון המשימות
-Showing the first {count} items.	מציג את {count} הפריטים הראשונים.
+Showing the first {count} items.	מוצגים {count} הפריטים הראשונים.
 Standard rate: {rate}	תעריף רגיל: {rate}
 Start	התחלה
 Start {start} · Finish {finish} · Cost {cost}	התחלה {start} · סיום {finish} · עלות {cost}
