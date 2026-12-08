@@ -206,7 +206,7 @@ Task Name	שם משימה
 Task: {name}	משימה: {name}
 The project calendar's exceptions apply too, except on a day with one of its own.	חריגות לוח הפרויקט חלות אף הן, למעט ביום שבו יש חריגה משלו.
 The system file dialog isn't available, so ProjectCraft shows its own. To get the system dialog, install a file chooser portal (such as xdg-desktop-portal-gtk) or zenity.	חלונית הקבצים של המערכת אינה זמינה, ולכן ProjectCraft מציגה חלונית משלה. כדי לקבל את חלונית המערכת, יש להתקין שער בחירת קבצים (כגון xdg-desktop-portal-gtk) או zenity.
-The task sheet's columns; saved with the project	עמודות גיליון המשימות; נשמר עם הפרויקט
+The task sheet's columns; saved with the project	עמודות גיליון המשימות; נשמרות עם הפרויקט
 The {n} resources selected are assigned to {count} task(s). Deleting them removes those assignments.	{n} המשאבים שנבחרו מוקצים ל-{count} משימות. מחיקתם תסיר הקצאות אלה.
 This folder can't be read: {error}	לא ניתן לקרוא תיקייה זו: {error}
 This weekday follows the project calendar again	יום שבוע זה חוזר לפעול לפי לוח הפרויקט
